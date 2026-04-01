@@ -116,7 +116,7 @@ class NCL(GeneralGraphRecommender):
         ttl_score_user = torch.matmul(norm_user_embeddings, self.user_centroids.transpose(0, 1))
         ttl_score_user = torch.exp(ttl_score_user / self.ssl_temp).sum(dim=1)
 
-        proto_nce_loss_user = -torch.log(pos_score_user / ttl_score_user).sum()
+        proto_nce_loss_user = -torch.log(pos_score_user / ttl_score_user).mean()
 
         item_embeddings = item_embeddings_all[item]
         norm_item_embeddings = F.normalize(item_embeddings)
@@ -127,7 +127,7 @@ class NCL(GeneralGraphRecommender):
         pos_score_item = torch.exp(pos_score_item / self.ssl_temp)
         ttl_score_item = torch.matmul(norm_item_embeddings, self.item_centroids.transpose(0, 1))
         ttl_score_item = torch.exp(ttl_score_item / self.ssl_temp).sum(dim=1)
-        proto_nce_loss_item = -torch.log(pos_score_item / ttl_score_item).sum()
+        proto_nce_loss_item = -torch.log(pos_score_item / ttl_score_item).mean()
 
         proto_nce_loss = self.proto_reg * (proto_nce_loss_user + proto_nce_loss_item)
         return proto_nce_loss
@@ -146,7 +146,7 @@ class NCL(GeneralGraphRecommender):
         pos_score_user = torch.exp(pos_score_user / self.ssl_temp)
         ttl_score_user = torch.exp(ttl_score_user / self.ssl_temp).sum(dim=1)
 
-        ssl_loss_user = -torch.log(pos_score_user / ttl_score_user).sum()
+        ssl_loss_user = -torch.log(pos_score_user / ttl_score_user).mean()
 
         current_item_embeddings = current_item_embeddings[item]
         previous_item_embeddings = previous_item_embeddings_all[item]
@@ -158,7 +158,7 @@ class NCL(GeneralGraphRecommender):
         pos_score_item = torch.exp(pos_score_item / self.ssl_temp)
         ttl_score_item = torch.exp(ttl_score_item / self.ssl_temp).sum(dim=1)
 
-        ssl_loss_item = -torch.log(pos_score_item / ttl_score_item).sum()
+        ssl_loss_item = -torch.log(pos_score_item / ttl_score_item).mean()
 
         ssl_loss = self.ssl_reg * (ssl_loss_user + self.alpha * ssl_loss_item)
         return ssl_loss

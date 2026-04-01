@@ -43,7 +43,7 @@ class SimGCL(LightGCN):
         pos_score = torch.exp(pos_score / self.temperature)
         ttl_score = torch.matmul(x1, x2.transpose(0, 1))
         ttl_score = torch.exp(ttl_score / self.temperature).sum(dim=1)
-        return -torch.log(pos_score / ttl_score).sum()
+        return -torch.log(pos_score / ttl_score).mean()
 
     def calculate_loss(self, interaction):
         loss = super().calculate_loss(interaction)
